@@ -1,1 +1,2196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Full Body Трекер • 6 мес</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (Zero External Dependencies)
+       ========================================================================= */
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-hover: #1e222b;
+      --border: #262b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --gold: #facc15;
+      --gold-dim: rgba(250, 204, 21, 0.14);
+      --gold-border: rgba(250, 204, 21, 0.38);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(239, 68, 68, 0.38);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --cyan-border: rgba(56, 189, 248, 0.38);
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.14);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 130px;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       2. LAYOUT & HEADER
+       ========================================================================= */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 17, 21, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .btn-ghost {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: #d1d5db;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--card-hover);
+      color: #fff;
+    }
+
+    /* Profile Switcher */
+    .profile-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .profile-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .profile-btn.active-older {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .profile-btn.active-younger {
+      background: var(--cyan);
+      color: #000;
+    }
+
+    .profile-btn.active-both {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-bottom: 10px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #f59e0b);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      flex-shrink: 0;
+      padding: 8px 13px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .nav-tab.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* =========================================================================
+       3. CARDS, BANNERS & EXERCISE ELEMENTS
+       ========================================================================= */
+    main {
+      padding-top: 14px;
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .banner-older { background: var(--gold-dim); border-color: var(--gold-border); }
+    .banner-younger { background: var(--cyan-dim); border-color: var(--cyan-border); }
+    .banner-both { background: var(--red-dim); border-color: var(--red-border); }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card.completed {
+      opacity: 0.62;
+      border-color: rgba(250, 204, 21, 0.28);
+    }
+
+    .card.completed .ex-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .ex-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .ex-svg {
+      width: 92px;
+      height: 74px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #11141a;
+    }
+
+    .ex-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ex-muscle {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .ex-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .check-btn {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--dim);
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-btn.checked {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #000;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .badge-gold { background: var(--gold-dim); border: 1px solid var(--gold-border); color: var(--gold); }
+    .badge-cyan { background: var(--cyan-dim); border: 1px solid var(--cyan-border); color: var(--cyan); }
+
+    /* Profile Tracking Block inside Exercise Card */
+    .track-block {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(38, 43, 54, 0.85);
+    }
+
+    .track-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sets-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .set-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .set-circle.done-older {
+      background: var(--gold);
+      border-color: #fde047;
+      color: #000;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.25);
+    }
+
+    .set-circle.done-younger {
+      background: var(--cyan);
+      border-color: #7dd3fc;
+      color: #000;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.25);
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--gold);
+    }
+
+    .input-box span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .input-box input {
+      width: 100%;
+      min-width: 40px;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: right;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Comparison Row */
+    .compare-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(15, 17, 21, 0.55);
+      padding: 6px 10px;
+      border-radius: 9px;
+    }
+
+    .delta-up {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--green-dim);
+      color: var(--green);
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .delta-same {
+      color: var(--dim);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Tip Accordion */
+    .tip-wrap {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(38, 43, 54, 0.6);
+    }
+
+    .tip-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .tip-toggle:hover {
+      color: var(--gold);
+    }
+
+    .tip-body {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #d1d5db;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Primary Action Button */
+    .btn-save-workout {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold), #eab308);
+      color: #000;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.22);
+      margin-top: 6px;
+    }
+
+    .btn-save-workout:hover {
+      filter: brightness(1.06);
+    }
+
+    /* =========================================================================
+       4. PROGRESS TAB (6-MONTH CHART & HISTORY)
+       ========================================================================= */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .select-input, .date-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .select-input:focus, .date-input:focus {
+      border-color: var(--gold);
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .seg-btn.active {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .chart-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px 8px;
+      position: relative;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .chart-tooltip {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .history-table th {
+      text-align: left;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid rgba(38, 43, 54, 0.5);
+    }
+
+    .btn-del {
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--red-dim);
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .backup-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       5. SCHEDULE & TIPS TAB
+       ========================================================================= */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 500px) {
+      .schedule-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .day-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .day-card.active {
+      border-color: var(--gold-border);
+    }
+
+    .day-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    /* =========================================================================
+       6. STICKY BOTTOM REST TIMER
+       ========================================================================= */
+    .timer-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(23, 26, 33, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .timer-bar-track {
+      height: 3px;
+      background: var(--bg);
+      width: 100%;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.3s linear;
+    }
+
+    .timer-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 9px 14px 11px;
+    }
+
+    .timer-compact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-readout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .timer-clock-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      position: relative;
+    }
+
+    .timer-digits {
+      font-size: 22px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-timer-main {
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 900;
+      min-width: 84px;
+      background: var(--gold);
+      color: #000;
+    }
+
+    .btn-timer-main.running {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .timer-expanded {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .timer-expanded.open {
+      display: flex;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: #d1d5db;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       7. MODALS & TOAST (No alert/confirm)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .modal-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-modal-primary {
+      padding: 10px;
+      border-radius: 11px;
+      background: var(--gold);
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .btn-modal-danger {
+      padding: 10px;
+      border-radius: 11px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .btn-modal-cancel {
+      padding: 10px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #d1d5db;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%);
+      z-index: 55;
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">⚡</div>
+          <div>
+            <div class="brand-title">Full Body Трекер <span style="color:var(--gold)">•</span> 6 мес</div>
+            <div class="brand-sub">Я: 176/110 (18) • Братик: 160/65 (12)</div>
+          </div>
+        </div>
+        <button id="btn-reset-open" class="btn-ghost" type="button" title="Сбросить галочки текущей тренировки">
+          ↺ Сброс
+        </button>
+      </div>
+
+      <!-- Profile Switcher -->
+      <div class="profile-switcher" role="tablist">
+        <button type="button" class="profile-btn" data-profile="older">Я (18 лет)</button>
+        <button type="button" class="profile-btn" data-profile="younger">Братик (12 лет)</button>
+        <button type="button" class="profile-btn" data-profile="both">Вместе</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="progress-wrap" class="progress-wrap">
+        <div class="progress-meta">
+          <span style="color:var(--muted);font-weight:600;">Прогресс тренировки</span>
+          <span id="progress-stats" style="color:var(--gold);font-weight:800;">0 / 6 упр. • 0 подх.</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- 4 Navigation Tabs -->
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab" data-tab="workoutA">🅰️ Тренировка А</button>
+        <button type="button" class="nav-tab" data-tab="workoutB">🅱️ Тренировка Б</button>
+        <button type="button" class="nav-tab" data-tab="progress">📈 Прогресс (6 мес)</button>
+        <button type="button" class="nav-tab" data-tab="tips">💡 Советы и График</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="container">
+    <div id="profile-banner" class="banner"></div>
+    <div id="content-area" class="stack"></div>
+  </main>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="toast">
+    <span id="toast-text">Готово!</span>
+  </div>
+
+  <!-- ==================== MODAL: RESET CHECKS ==================== -->
+  <div id="modal-reset" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">Сбросить галочки?</div>
+      <div class="modal-text">
+        Все отметки подходов и вычеркнутые упражнения будут очищены. Ваши записанные веса, повторы и 6-месячная история <strong>сохранятся</strong>.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeModal('modal-reset')">Отмена</button>
+        <button type="button" class="btn-modal-danger" id="btn-reset-confirm">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AFTER SAVE WORKOUT ==================== -->
+  <div id="modal-saved" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">✅ Тренировка сохранена!</div>
+      <div class="modal-text" id="modal-saved-desc">
+        Результаты записаны в 6-месячную историю. Очистить галочки подходов для следующей тренировки?
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeModal('modal-saved')">Оставить</button>
+        <button type="button" class="btn-modal-primary" id="btn-saved-clear">Очистить галочки</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD MANUAL ENTRY ==================== -->
+  <div id="modal-manual" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">+ Добавить запись в историю</div>
+      <div class="modal-text" style="margin-bottom:12px;">Внесите прошлую тренировку или тестовую точку для графика.</div>
+      <div class="stack" style="gap:10px;margin-bottom:16px;">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">Дата</label>
+          <input type="date" id="manual-date" class="date-input" />
+        </div>
+        <div class="inputs-grid">
+          <div class="input-box">
+            <span>Вес (кг)</span>
+            <input type="number" inputmode="decimal" id="manual-weight" placeholder="0" />
+          </div>
+          <div class="input-box">
+            <span id="manual-reps-label">Повторы</span>
+            <input type="number" inputmode="numeric" id="manual-reps" placeholder="10" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeModal('modal-manual')">Отмена</button>
+        <button type="button" class="btn-modal-primary" id="btn-manual-save">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY BOTTOM REST TIMER ==================== -->
+  <div class="timer-dock">
+    <div class="timer-bar-track">
+      <div id="timer-bar-fill" class="timer-bar-fill" style="width:100%"></div>
+    </div>
+    <div class="timer-inner">
+      <div class="timer-compact">
+        <button type="button" id="timer-expand-btn" class="timer-readout">
+          <div class="timer-clock-icon">⏱️</div>
+          <div>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span id="timer-digits" class="timer-digits">01:45</span>
+              <span id="timer-badge" style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;">Готов</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);">Отдых между подходами <span id="timer-arrow">▲</span></div>
+          </div>
+        </button>
+
+        <div class="timer-controls">
+          <button type="button" id="timer-start-btn" class="btn-timer-main">Старт</button>
+          <button type="button" id="timer-reset-btn" class="btn-ghost" style="padding:9px 11px;">↺</button>
+        </div>
+      </div>
+
+      <div id="timer-expanded" class="timer-expanded">
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-sec="60">60с</button>
+          <button type="button" class="preset-btn" data-sec="90">90с</button>
+          <button type="button" class="preset-btn" data-sec="120">120с</button>
+          <button type="button" class="preset-btn" id="timer-minus" style="color:var(--red);">-15с</button>
+          <button type="button" class="preset-btn" id="timer-plus" style="color:var(--gold);">+15с</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#d1d5db;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="chk-autostart" style="width:16px;height:16px;accent-color:#facc15;" />
+            Автозапуск при отметке подхода
+          </label>
+          <button type="button" id="btn-sound" class="btn-ghost" style="padding:5px 10px;font-size:11px;">🔊 Звук: Вкл</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON import -->
+  <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. INLINE SVG ILLUSTRATIONS
+    // =========================================================================
+    const SVGS = {
+      legPress: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><path d="M18 76H102" stroke="#374151" stroke-width="3" stroke-linecap="round"/><path d="M22 68L40 42" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><path d="M52 58L88 24" stroke="#6b7280" stroke-width="3" stroke-dasharray="4 3"/><path d="M84 18L98 34" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/><circle cx="38" cy="34" r="6" fill="#e5e7eb"/><path d="M40 44L54 62L86 28" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      benchPress: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><path d="M22 62H92" stroke="#4b5563" stroke-width="6" stroke-linecap="round"/><path d="M32 62V78M82 62V78" stroke="#374151" stroke-width="4" stroke-linecap="round"/><path d="M36 24V78" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="54" r="5.5" fill="#e5e7eb"/><path d="M40 56H74L88 72" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 55V30" stroke="#f3f4f6" stroke-width="4.5" stroke-linecap="round"/><path d="M34 28H74" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/><rect x="30" y="21" width="5" height="14" rx="2" fill="#ef4444"/><rect x="73" y="21" width="5" height="14" rx="2" fill="#ef4444"/></svg>`,
+      latPulldown: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><path d="M28 14H86M28 14V78" stroke="#4b5563" stroke-width="4" stroke-linecap="round"/><rect x="20" y="42" width="14" height="28" rx="2" fill="#374151" stroke="#facc15" stroke-width="1.5"/><path d="M72 14V30" stroke="#facc15" stroke-width="2"/><path d="M52 32L72 28L92 32" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><path d="M60 66H84" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="42" r="5.5" fill="#e5e7eb"/><path d="M72 48V64M72 52L58 34M72 52L86 34" stroke="#f3f4f6" stroke-width="4.5" stroke-linecap="round"/></svg>`,
+      shoulderPress: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><path d="M52 38V68H76" stroke="#4b5563" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="62" cy="36" r="6" fill="#e5e7eb"/><path d="M62 43V64L76 76" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 48L44 42L44 24M62 48L80 42L80 24" stroke="#facc15" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 22H50M74 22H86" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/></svg>`,
+      cableArms: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><path d="M26 14V78M26 16H48" stroke="#4b5563" stroke-width="4" stroke-linecap="round"/><path d="M46 16V44" stroke="#facc15" stroke-width="2"/><path d="M46 44L39 54M46 44L53 54" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/><circle cx="72" cy="26" r="6" fill="#e5e7eb"/><path d="M72 33V56L66 78M72 56L78 78" stroke="#f3f4f6" stroke-width="4.5" stroke-linecap="round"/><path d="M70 38L62 50L48 52" stroke="#facc15" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      plank: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><rect x="14" y="68" width="92" height="8" rx="3" fill="#2563eb"/><circle cx="28" cy="46" r="5.5" fill="#e5e7eb"/><path d="M35 48L94 64" stroke="#f3f4f6" stroke-width="5.5" stroke-linecap="round"/><path d="M38 50L36 66H46" stroke="#facc15" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      legExtCurl: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><path d="M36 34V62H68" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 62V78" stroke="#4b5563" stroke-width="4"/><circle cx="44" cy="28" r="5.5" fill="#e5e7eb"/><path d="M44 35V56H68L88 44" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="48" r="5" fill="#facc15"/></svg>`,
+      pecDeck: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><rect x="52" y="56" width="16" height="12" rx="3" fill="#4b5563"/><circle cx="60" cy="48" r="7" fill="#e5e7eb"/><path d="M53 48C38 48 34 34 44 24M67 48C82 48 86 34 76 24" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="24" r="4" fill="#facc15"/><circle cx="76" cy="24" r="4" fill="#facc15"/></svg>`,
+      chestRow: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><path d="M58 34V66" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><path d="M44 68H62" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="28" r="5.5" fill="#e5e7eb"/><path d="M50 35V62L38 76" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 44L84 44" stroke="#f3f4f6" stroke-width="4.5" stroke-linecap="round"/><path d="M84 36V58" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/></svg>`,
+      reverseFly: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><rect x="52" y="24" width="16" height="10" rx="3" fill="#4b5563"/><circle cx="60" cy="44" r="7" fill="#e5e7eb"/><path d="M53 44L26 52M67 44L94 52" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="52" r="4" fill="#facc15"/><circle cx="94" cy="52" r="4" fill="#facc15"/></svg>`,
+      calvesHammer: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><circle cx="52" cy="24" r="6" fill="#e5e7eb"/><path d="M52 31V58L46 78M52 58L58 78" stroke="#f3f4f6" stroke-width="4.5" stroke-linecap="round"/><path d="M52 36L60 50L74 38" stroke="#facc15" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="71" y="28" width="7" height="18" rx="2" fill="#ef4444"/></svg>`,
+      crunches: `<svg viewBox="0 0 120 90" fill="none" width="100%" height="100%"><rect width="120" height="90" rx="10" fill="#11141a"/><rect x="14" y="68" width="92" height="8" rx="3" fill="#2563eb"/><circle cx="34" cy="44" r="5.5" fill="#e5e7eb"/><path d="M38 50L56 64L74 44L88 64" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. WORKOUT DATA
+    // =========================================================================
+    const WORKOUTS = {
+      workoutA: [
+        {
+          id: 'a1', muscle: '🦵 Ноги', title: 'Жим ногами Technogym', svg: 'legPress', isTime: false,
+          older: { text: '4 × 10–12', sets: 4 }, younger: { text: '3 × 12–15', sets: 3 },
+          tipOlder: 'Не выпрямляй колени до щелчка, поясница плотно прижата к спинке. Лучшая замена приседаниям при весе 110 кг.',
+          tipYounger: 'Работай с пустой платформой или минимальным весом. Следи, чтобы колени не заваливались внутрь.'
+        },
+        {
+          id: 'a2', muscle: '🏋️ Грудь', title: 'Жим штанги лежа / Рычажный жим сидя', svg: 'benchPress', isTime: false,
+          older: { text: 'Жим штанги лежа: 4 × 10–12', sets: 4 }, younger: { text: 'Рычажный жим сидя: 3 × 12–15', sets: 3 },
+          tipOlder: 'Лопатки сведены, локти под углом ~45° к телу, без отбива штанги от груди.',
+          tipYounger: 'Желтый рычажный тренажер безопаснее штанги — веди плавно, оставляй запас на 3–4 повторения.'
+        },
+        {
+          id: 'a3', muscle: '🦅 Спина', title: 'Тяга верхнего блока широким хватом', svg: 'latPulldown', isTime: false,
+          older: { text: '4 × 10–12', sets: 4 }, younger: { text: '3 × 12–15', sets: 3 },
+          tipOlder: 'Тяни локтями вниз к верхней части груди, своди лопатки, не раскачивайся корпусом.',
+          tipYounger: 'Выбери легкую плитку, чтобы чувствовать спину, а не тянуть за счет рывка.'
+        },
+        {
+          id: 'a4', muscle: '🥥 Плечи', title: 'Рычажный жим на плечи / Махи гантелями', svg: 'shoulderPress', isTime: false,
+          older: { text: 'Рычажный жим: 3 × 10–12', sets: 3 }, younger: { text: 'Махи гантелями: 2 × 15', sets: 2 },
+          tipOlder: 'Спина плотно прижата к спинке, не прогибай поясницу при жиме вверх.',
+          tipYounger: 'Легкие гантели (2–4 кг), поднимай до уровня плеч плавно, без раскачки.'
+        },
+        {
+          id: 'a5', muscle: '💪 Руки', title: 'Трицепс с канатом + Бицепс (Скотт / блок)', svg: 'cableArms', isTime: false,
+          older: { text: '3 × 12 + 3 × 12', sets: 6 }, younger: { text: '2 × 15 + 2 × 15', sets: 4 },
+          tipOlder: 'Локти прижаты к корпусу. На канате разводи концы в стороны внизу, на Скотте не разгибай до конца.',
+          tipYounger: 'Работай в блочном тренажере плавно, без рывков плечами.'
+        },
+        {
+          id: 'a6', muscle: '🧱 Кор', title: 'Планка на синих матах', svg: 'plank', isTime: true,
+          older: { text: '3 × 30–45 сек', sets: 3 }, younger: { text: '2–3 × 20–30 сек', sets: 3 },
+          tipOlder: 'Тело — прямая линия, напряги пресс и ягодицы, не прогибай поясницу.',
+          tipYounger: 'Отлично укрепляет осанку. Дыши ровно, смотри в пол перед руками.'
+        }
+      ],
+      workoutB: [
+        {
+          id: 'b1', muscle: '🦵 Ноги', title: 'Разгибание ног сидя + Сгибание ног лежа', svg: 'legExtCurl', isTime: false,
+          older: { text: 'По 3 × 12–15', sets: 6 }, younger: { text: 'По 2–3 × 15', sets: 4 },
+          tipOlder: 'Плавная работа без инерции, пауза 1 сек в пиковой точке. Безопасно для поясницы.',
+          tipYounger: 'Ставь легкий вес, не бросай плитки вниз — опускай под контролем.'
+        },
+        {
+          id: 'b2', muscle: '🏋️ Грудь', title: 'Жим на наклонной / Тренажер «Бабочка»', svg: 'pecDeck', isTime: false,
+          older: { text: 'Наклонный жим: 4 × 10–12', sets: 4 }, younger: { text: '«Бабочка»: 3 × 12–15', sets: 3 },
+          tipOlder: 'Наклон ~30° хорошо включает верх груди. Держи лопатки сведенными.',
+          tipYounger: 'В «Бабочке» локти чуть согнуты, не отводи руки слишком далеко назад.'
+        },
+        {
+          id: 'b3', muscle: '🦅 Спина', title: 'Рычажная тяга с упором в грудь (или Т-гриф)', svg: 'chestRow', isTime: false,
+          older: { text: '4 × 10–12', sets: 4 }, younger: { text: '3 × 12–15', sets: 3 },
+          tipOlder: 'Грудь плотно прижата к подушке — это бережет поясницу. Своди лопатки в конце.',
+          tipYounger: 'Идеальный тренажер для 12 лет: нет нагрузки на позвоночник, формирует осанку.'
+        },
+        {
+          id: 'b4', muscle: '🥥 Задняя дельта', title: 'Обратные разведения в «Бабочке»', svg: 'reverseFly', isTime: false,
+          older: { text: '3 × 15', sets: 3 }, younger: { text: '2 × 15', sets: 2 },
+          tipOlder: 'Сядь лицом к спинке, плечи опущены, разводи руки плавно без рывка.',
+          tipYounger: 'Самый легкий вес — это упражнение на контроль и ровную спину.'
+        },
+        {
+          id: 'b5', muscle: '💪 Икры и руки', title: 'Икры сидя + «Молотки» с гантелями', svg: 'calvesHammer', isTime: false,
+          older: { text: 'Икры 3×15 + «Молотки» 3×12', sets: 6 }, younger: { text: 'Только «Молотки» 2×12–15', sets: 2 },
+          tipOlder: 'На икрах полная амплитуда с паузой вверху; в «молотках» ладони смотрят друг на друга.',
+          tipYounger: 'Икры отдельно пока не нужны — делай только «молотки» легкими гантелями.'
+        },
+        {
+          id: 'b6', muscle: '🧱 Кор', title: 'Скручивания на синих матах', svg: 'crunches', isTime: false,
+          older: { text: '3 × 15', sets: 3 }, younger: { text: '2 × 15', sets: 2 },
+          tipOlder: 'Поясница прижата к полу, поднимай только лопатки на выдохе, не тяни шею.',
+          tipYounger: 'Держи руки скрещенными на груди — так точно не будешь дергать голову.'
+        }
+      ]
+    };
+
+    const ALL_EXERCISES = [...WORKOUTS.workoutA, ...WORKOUTS.workoutB];
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE (180-DAY HISTORY)
+    // =========================================================================
+    const STORAGE_KEY = 'fullbody_tracker_6m_v2';
+
+    const defaultState = {
+      profile: 'older', // 'older' | 'younger' | 'both'
+      activeTab: 'workoutA', // 'workoutA' | 'workoutB' | 'progress' | 'tips'
+      scheduleWeek: 1,
+      completedExercises: {}, // { a1: true }
+      completedSets: {}, // { older_a1_0: true }
+      currentInputs: {}, // { older_a1: { w: '60', r: '10' } }
+      openTips: {},
+      history: {
+        older: {},   // { a1: [ { id, date: 'YYYY-MM-DD', w: 60, r: 10 }, ... ] }
+        younger: {}
+      },
+      progressProfile: 'older',
+      progressExId: 'a1',
+      progressMonths: 6,
+      selectedPointIdx: null,
+      autoStartTimer: true,
+      soundEnabled: true
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          history: {
+            older: (parsed.history && parsed.history.older) || {},
+            younger: (parsed.history && parsed.history.younger) || {}
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function pruneOldHistory(profileKey, exId) {
+      const list = state.history[profileKey][exId];
+      if (!Array.isArray(list)) return;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 180);
+      const cutoffTime = cutoff.getTime();
+      state.history[profileKey][exId] = list
+        .filter(item => new Date(item.date).getTime() >= cutoffTime)
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function getLastRecord(profileKey, exId) {
+      const list = (state.history[profileKey] && state.history[profileKey][exId]) || [];
+      if (!list.length) return null;
+      return list[list.length - 1];
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO BEEP & TOAST & MODALS
+    // =========================================================================
+    let audioCtx = null;
+    function playBeep() {
+      if (!state.soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.17);
+          gain.gain.setValueAtTime(0.001, now + i * 0.17);
+          gain.gain.exponentialRampToValueAtTime(0.25, now + i * 0.17 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.17 + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.17);
+          osc.stop(now + i * 0.17 + 0.35);
+        });
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    window.openModal = function(id) {
+      document.getElementById(id).classList.add('open');
+    };
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.remove('open');
+    };
+
+    // =========================================================================
+    // 5. REST TIMER
+    // =========================================================================
+    let timerTotal = 105;
+    let timerRem = 105;
+    let timerInt = null;
+    let timerRunning = false;
+
+    function defaultRestSec() {
+      return state.profile === 'younger' ? 75 : 105;
+    }
+
+    function fmtMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timer-digits').textContent = fmtMMSS(timerRem);
+      const pct = timerTotal > 0 ? (timerRem / timerTotal) * 100 : 0;
+      document.getElementById('timer-bar-fill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      const btn = document.getElementById('timer-start-btn');
+      const badge = document.getElementById('timer-badge');
+      if (timerRunning) {
+        btn.textContent = 'Пауза';
+        btn.classList.add('running');
+        badge.textContent = 'Идет';
+        badge.style.color = 'var(--gold)';
+      } else {
+        btn.textContent = timerRem === 0 ? 'Заново' : 'Старт';
+        btn.classList.remove('running');
+        badge.textContent = timerRem === 0 ? 'Готово!' : 'Пауза';
+        badge.style.color = timerRem === 0 ? 'var(--green)' : 'var(--muted)';
+      }
+    }
+
+    function startTimer(sec = null) {
+      if (sec !== null) {
+        timerTotal = sec;
+        timerRem = sec;
+      } else if (timerRem <= 0) {
+        timerRem = timerTotal;
+      }
+      if (timerInt) clearInterval(timerInt);
+      timerRunning = true;
+      updateTimerUI();
+      timerInt = setInterval(() => {
+        timerRem--;
+        if (timerRem <= 0) {
+          timerRem = 0;
+          stopTimer();
+          playBeep();
+          showToast('Время отдыха вышло! К следующему подходу 💪');
+        }
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInt) clearInterval(timerInt);
+      timerInt = null;
+      timerRunning = false;
+      updateTimerUI();
+    }
+
+    function resetTimer(sec = null) {
+      stopTimer();
+      const t = sec !== null ? sec : defaultRestSec();
+      timerTotal = t;
+      timerRem = t;
+      updateTimerUI();
+    }
+
+    // =========================================================================
+    // 6. RENDERING: HEADER, WORKOUTS, COMPARISON, CHART, SCHEDULE
+    // =========================================================================
+    function renderHeader() {
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        btn.className = 'profile-btn';
+        if (btn.dataset.profile === state.profile) {
+          btn.classList.add(`active-${state.profile}`);
+        }
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.tab === state.activeTab);
+      });
+
+      const banner = document.getElementById('profile-banner');
+      if (state.profile === 'older') {
+        banner.className = 'banner banner-older';
+        banner.innerHTML = `<strong style="color:var(--gold)">Я (18 лет, 176/110):</strong> 1.5–2 часа • Отдых 90–120 сек. Бережем колени и поясницу, фиксируем вес и повторы для прогрессии.`;
+      } else if (state.profile === 'younger') {
+        banner.className = 'banner banner-younger';
+        banner.innerHTML = `<strong style="color:var(--cyan)">Братик (12 лет, 160/65):</strong> 45–60 мин • Отдых 60–90 сек. Легкие веса, идеальная техника, всегда запас 3–4 повторения.`;
+      } else {
+        banner.className = 'banner banner-both';
+        banner.innerHTML = `<strong style="color:var(--red)">Режим «Вместе»:</strong> Подходы, веса и повторы записываются отдельно для обоих профилей прямо на одной карточке.`;
+      }
+
+      // Progress Bar
+      const pWrap = document.getElementById('progress-wrap');
+      const list = WORKOUTS[state.activeTab];
+      if (!list) {
+        pWrap.classList.add('hidden');
+        return;
+      }
+      pWrap.classList.remove('hidden');
+
+      let doneEx = 0, doneSets = 0, totalSets = 0;
+      const profs = state.profile === 'both' ? ['older', 'younger'] : [state.profile];
+      list.forEach(ex => {
+        if (state.completedExercises[ex.id]) doneEx++;
+        profs.forEach(p => {
+          totalSets += ex[p].sets;
+          for (let i = 0; i < ex[p].sets; i++) {
+            if (state.completedSets[`${p}_${ex.id}_${i}`]) doneSets++;
+          }
+        });
+      });
+
+      const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+      document.getElementById('progress-stats').textContent = `${doneEx} / ${list.length} упр. • ${doneSets}/${totalSets} подх.`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+    }
+
+    function buildCompareHTML(profileKey, ex) {
+      const last = getLastRecord(profileKey, ex.id);
+      if (!last) {
+        return `<div class="compare-row"><span>Прошлый раз: пока нет записей</span><span class="delta-same">Первая запись</span></div>`;
+      }
+
+      const cur = state.currentInputs[`${profileKey}_${ex.id}`] || {};
+      const curW = parseFloat(cur.w);
+      const curR = parseFloat(cur.r);
+      const unitR = ex.isTime ? 'сек' : 'повт.';
+      const lastStr = ex.isTime
+        ? (last.w > 0 ? `${last.w} кг × ${last.r} сек` : `${last.r} сек`)
+        : `${last.w} кг × ${last.r}`;
+
+      const deltas = [];
+      if (!isNaN(curW) && curW > last.w) {
+        const diffW = Math.round((curW - last.w) * 10) / 10;
+        deltas.push(`▲ +${diffW} кг`);
+      }
+      if (!isNaN(curR) && curR > last.r && (isNaN(curW) || curW >= last.w)) {
+        const diffR = Math.round((curR - last.r) * 10) / 10;
+        deltas.push(`▲ +${diffR} ${unitR}`);
+      }
+
+      const badge = deltas.length
+        ? `<span class="delta-up">${deltas.join(' • ')}</span>`
+        : `<span class="delta-same">Дата: ${last.date.slice(5).split('-').reverse().join('.')}</span>`;
+
+      return `<div class="compare-row"><span>Прошлый раз: <strong style="color:#fff">${lastStr}</strong></span>${badge}</div>`;
+    }
+
+    function renderTrackBlock(profileKey, ex, showHeader) {
+      const count = ex[profileKey].sets;
+      let circles = '';
+      for (let i = 0; i < count; i++) {
+        const done = !!state.completedSets[`${profileKey}_${ex.id}_${i}`];
+        circles += `<button type="button" class="set-circle ${done ? `done-${profileKey}` : ''}" onclick="toggleSet('${profileKey}','${ex.id}',${i})">${done ? '✓' : i + 1}</button>`;
+      }
+
+      const cur = state.currentInputs[`${profileKey}_${ex.id}`] || {};
+      const last = getLastRecord(profileKey, ex.id);
+      const valW = cur.w !== undefined ? cur.w : (last ? String(last.w) : '');
+      const valR = cur.r !== undefined ? cur.r : (last ? String(last.r) : '');
+      const repsLabel = ex.isTime ? 'Сек' : 'Повторы';
+
+      return `
+        <div class="track-block">
+          ${showHeader ? `<div class="track-label" style="color:${profileKey === 'older' ? 'var(--gold)' : 'var(--cyan)'}"><span>${profileKey === 'older' ? 'Я (18 лет)' : 'Братик (12 лет)'}</span></div>` : ''}
+          <div class="sets-row">${circles}</div>
+          <div class="inputs-grid">
+            <div class="input-box">
+              <span>Вес (кг)</span>
+              <input type="number" inputmode="decimal" placeholder="${ex.isTime ? '0' : '—'}" value="${valW}" oninput="onInputChange('${profileKey}','${ex.id}','w',this.value)" />
+            </div>
+            <div class="input-box">
+              <span>${repsLabel}</span>
+              <input type="number" inputmode="numeric" placeholder="—" value="${valR}" oninput="onInputChange('${profileKey}','${ex.id}','r',this.value)" />
+            </div>
+          </div>
+          <div id="cmp_${profileKey}_${ex.id}">${buildCompareHTML(profileKey, ex)}</div>
+        </div>
+      `;
+    }
+
+    function renderWorkoutTab(tabKey) {
+      const list = WORKOUTS[tabKey];
+      const cardsHtml = list.map(ex => {
+        const isDone = !!state.completedExercises[ex.id];
+        const isTipOpen = !!state.openTips[ex.id];
+
+        let badges = '';
+        if (state.profile === 'older') {
+          badges = `<span class="badge badge-gold">Я (18): ${ex.older.text}</span>`;
+        } else if (state.profile === 'younger') {
+          badges = `<span class="badge badge-cyan">Братик (12): ${ex.younger.text}</span>`;
+        } else {
+          badges = `<span class="badge badge-gold">Я (18): ${ex.older.text}</span><span class="badge badge-cyan">Братик (12): ${ex.younger.text}</span>`;
+        }
+
+        const blocks = state.profile === 'both'
+          ? renderTrackBlock('older', ex, true) + renderTrackBlock('younger', ex, true)
+          : renderTrackBlock(state.profile, ex, false);
+
+        return `
+          <article class="card ${isDone ? 'completed' : ''}">
+            <div class="ex-top">
+              <div class="ex-svg">${SVGS[ex.svg]}</div>
+              <div class="ex-info">
+                <div class="ex-header-row">
+                  <div>
+                    <span class="ex-muscle">${ex.muscle}</span>
+                    <h2 class="ex-title">${ex.title}</h2>
+                  </div>
+                  <button type="button" class="check-btn ${isDone ? 'checked' : ''}" onclick="toggleExercise('${ex.id}')" title="Вычеркнуть упражнение">${isDone ? '✓' : ''}</button>
+                </div>
+                <div class="badge-row">${badges}</div>
+              </div>
+            </div>
+
+            ${blocks}
+
+            <div class="tip-wrap">
+              <button type="button" class="tip-toggle" onclick="toggleTip('${ex.id}')">
+                <span>💡 Совет тренера</span>
+                <span>${isTipOpen ? '▲' : '▼'}</span>
+              </button>
+              ${isTipOpen ? `
+                <div class="tip-body">
+                  ${(state.profile === 'older' || state.profile === 'both') ? `<p><strong style="color:var(--gold)">Я (18 лет):</strong> ${ex.tipOlder}</p>` : ''}
+                  ${(state.profile === 'younger' || state.profile === 'both') ? `<p><strong style="color:var(--cyan)">Братик (12 лет):</strong> ${ex.tipYounger}</p>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        ${cardsHtml}
+        <button type="button" class="btn-save-workout" onclick="saveWorkoutToHistory('${tabKey}')">
+          💾 Завершить и сохранить в историю
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 7. PROGRESS TAB (6-MONTH SVG CHART + STATS + TABLE + JSON BACKUP)
+    // =========================================================================
+    function getFilteredHistory() {
+      const prof = state.progressProfile;
+      const exId = state.progressExId;
+      const list = (state.history[prof] && state.history[prof][exId]) || [];
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - state.progressMonths * 30);
+      const cutTime = cutoff.getTime();
+      return list
+        .filter(item => new Date(item.date).getTime() >= cutTime)
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderDualSVGChart(data, isTime) {
+      if (!data.length) {
+        return `
+          <div style="text-align:center;padding:34px 14px;color:var(--muted);font-size:13px;">
+            <div style="font-size:28px;margin-bottom:6px;">📊</div>
+            За выбранный период пока нет записей.<br/>
+            Сохраните тренировку или нажмите <strong>«+ Добавить запись вручную»</strong>.
+          </div>
+        `;
+      }
+
+      const W = 560, H = 220;
+      const padL = 36, padR = 36, padT = 20, padB = 32;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const weights = data.map(d => d.w);
+      const reps = data.map(d => d.r);
+
+      const minW = Math.min(...weights);
+      const maxW = Math.max(...weights);
+      const rangeW = maxW - minW || Math.max(5, maxW * 0.2) || 10;
+      const yMinW = Math.max(0, minW - rangeW * 0.15);
+      const yMaxW = maxW + rangeW * 0.15;
+
+      const minR = Math.min(...reps);
+      const maxR = Math.max(...reps);
+      const rangeR = maxR - minR || Math.max(4, maxR * 0.2) || 10;
+      const yMinR = Math.max(0, minR - rangeR * 0.15);
+      const yMaxR = maxR + rangeR * 0.15;
+
+      const getX = i => data.length === 1 ? padL + plotW / 2 : padL + (i / (data.length - 1)) * plotW;
+      const getYW = v => padT + plotH - ((v - yMinW) / (yMaxW - yMinW)) * plotH;
+      const getYR = v => padT + plotH - ((v - yMinR) / (yMaxR - yMinR)) * plotH;
+
+      const ptsW = data.map((d, i) => `${getX(i).toFixed(1)},${getYW(d.w).toFixed(1)}`).join(' ');
+      const ptsR = data.map((d, i) => `${getX(i).toFixed(1)},${getYR(d.r).toFixed(1)}`).join(' ');
+
+      const selIdx = state.selectedPointIdx !== null && state.selectedPointIdx < data.length
+        ? state.selectedPointIdx
+        : data.length - 1;
+      const sel = data[selIdx];
+
+      // Horizontal grid lines
+      let gridLines = '';
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (g / 3) * plotH;
+        const lblW = Math.round(yMaxW - (g / 3) * (yMaxW - yMinW));
+        const lblR = Math.round(yMaxR - (g / 3) * (yMaxR - yMinR));
+        gridLines += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#262b36" stroke-dasharray="3 3" />
+          <text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#facc15" font-size="10" font-weight="700">${lblW}</text>
+          <text x="${W - padR + 6}" y="${y + 4}" text-anchor="start" fill="#38bdf8" font-size="10" font-weight="700">${lblR}</text>
+        `;
+      }
+
+      // X-axis date labels (show up to 5)
+      let xLabels = '';
+      const step = Math.max(1, Math.ceil(data.length / 5));
+      data.forEach((d, i) => {
+        if (i === 0 || i === data.length - 1 || i % step === 0) {
+          const shortDate = d.date.slice(5).split('-').reverse().join('.');
+          xLabels += `<text x="${getX(i)}" y="${H - 8}" text-anchor="middle" fill="#9ca3af" font-size="10" font-weight="600">${shortDate}</text>`;
+        }
+      });
+
+      // Clickable points
+      const circles = data.map((d, i) => {
+        const cx = getX(i);
+        const cyW = getYW(d.w);
+        const cyR = getYR(d.r);
+        const active = i === selIdx;
+        return `
+          <g style="cursor:pointer" onclick="selectChartPoint(${i})">
+            <rect x="${cx - 14}" y="${padT}" width="28" height="${plotH}" fill="transparent" />
+            ${active ? `<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />` : ''}
+            <circle cx="${cx}" cy="${cyR}" r="${active ? 6 : 4}" fill="#38bdf8" stroke="#0f1115" stroke-width="2" />
+            <circle cx="${cx}" cy="${cyW}" r="${active ? 6 : 4}" fill="#facc15" stroke="#0f1115" stroke-width="2" />
+          </g>
+        `;
+      }).join('');
+
+      const selDate = sel.date.split('-').reverse().join('.');
+      return `
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:var(--gold)"></span>Вес (кг)</span>
+          <span><span class="legend-dot" style="background:var(--cyan)"></span>${isTime ? 'Секунды' : 'Повторы'}</span>
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible;">
+          ${gridLines}
+          ${data.length > 1 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${ptsR}" />` : ''}
+          ${data.length > 1 ? `<polyline fill="none" stroke="#facc15" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${ptsW}" />` : ''}
+          ${circles}
+          ${xLabels}
+        </svg>
+        <div class="chart-tooltip">
+          <span style="color:var(--muted);font-weight:700;">📅 ${selDate}</span>
+          <div style="display:flex;gap:12px;font-weight:800;">
+            <span style="color:var(--gold)">${sel.w} кг</span>
+            <span style="color:var(--cyan)">${sel.r} ${isTime ? 'сек' : 'повт.'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProgressTab() {
+      const ex = ALL_EXERCISES.find(e => e.id === state.progressExId) || ALL_EXERCISES[0];
+      const data = getFilteredHistory();
+
+      let maxW = '—', maxR = '—', diffText = '—';
+      if (data.length) {
+        maxW = `${Math.max(...data.map(d => d.w))} кг`;
+        maxR = `${Math.max(...data.map(d => d.r))} ${ex.isTime ? 'с' : ''}`;
+        if (data.length >= 2) {
+          const first = data[0], last = data[data.length - 1];
+          const dw = Math.round((last.w - first.w) * 10) / 10;
+          const dr = Math.round((last.r - first.r) * 10) / 10;
+          const signW = dw >= 0 ? `+${dw}` : `${dw}`;
+          const signR = dr >= 0 ? `+${dr}` : `${dr}`;
+          diffText = `${signW}кг / ${signR}${ex.isTime ? 'с' : 'п'}`;
+        } else {
+          diffText = '1 запись';
+        }
+      }
+
+      const optionsHtml = ALL_EXERCISES.map(e => `
+        <option value="${e.id}" ${e.id === state.progressExId ? 'selected' : ''}>${e.muscle} — ${e.title}</option>
+      `).join('');
+
+      const rowsHtml = [...data].reverse().map(item => `
+        <tr>
+          <td style="color:var(--muted);font-weight:600;">${item.date.split('-').reverse().join('.')}</td>
+          <td style="color:var(--gold);font-weight:800;">${item.w} кг</td>
+          <td style="color:var(--cyan);font-weight:800;">${item.r} ${ex.isTime ? 'сек' : 'повт.'}</td>
+          <td style="text-align:right;">
+            <button type="button" class="btn-del" onclick="deleteHistoryItem('${item.id}')">✕</button>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        <section class="card stack" style="gap:12px;">
+          <div class="filter-grid">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button type="button" class="profile-btn ${state.progressProfile === 'older' ? 'active-older' : ''}" style="border:1px solid var(--border);" onclick="setProgressProfile('older')">Я (18 лет)</button>
+              <button type="button" class="profile-btn ${state.progressProfile === 'younger' ? 'active-younger' : ''}" style="border:1px solid var(--border);" onclick="setProgressProfile('younger')">Братик (12 лет)</button>
+            </div>
+            <select class="select-input" onchange="setProgressEx(this.value)">${optionsHtml}</select>
+            <div class="seg-control">
+              <button type="button" class="seg-btn ${state.progressMonths === 1 ? 'active' : ''}" onclick="setProgressMonths(1)">1 мес</button>
+              <button type="button" class="seg-btn ${state.progressMonths === 3 ? 'active' : ''}" onclick="setProgressMonths(3)">3 мес</button>
+              <button type="button" class="seg-btn ${state.progressMonths === 6 ? 'active' : ''}" onclick="setProgressMonths(6)">6 мес</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Макс. вес</div>
+              <div class="stat-val" style="color:var(--gold)">${maxW}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">${ex.isTime ? 'Макс. сек' : 'Макс. повторы'}</div>
+              <div class="stat-val" style="color:var(--cyan)">${maxR}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Прогресс</div>
+              <div class="stat-val" style="color:var(--green);font-size:13px;">${diffText}</div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            ${renderDualSVGChart(data, ex.isTime)}
+          </div>
+
+          <button type="button" class="btn-ghost" style="width:100%;justify-content:center;padding:11px;border-color:var(--gold-border);color:var(--gold);" onclick="openManualModal()">
+            + Добавить запись вручную
+          </button>
+        </section>
+
+        <section class="card">
+          <h3 style="font-size:14px;font-weight:800;margin-bottom:8px;">📋 История записей (до 6 мес.)</h3>
+          ${data.length ? `
+            <table class="history-table">
+              <thead>
+                <tr><th>Дата</th><th>Вес</th><th>${ex.isTime ? 'Время' : 'Повторы'}</th><th style="text-align:right;">Удалить</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          ` : `<p style="font-size:12.5px;color:var(--muted);">История по этому упражнению пока пуста.</p>`}
+        </section>
+
+        <section class="card">
+          <h3 style="font-size:14px;font-weight:800;margin-bottom:6px;">🛡️ Резервная копия (JSON)</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Сохраняйте файл раз в пару недель, чтобы не потерять историю за 6 месяцев при очистке браузера.</p>
+          <div class="backup-row">
+            <button type="button" class="btn-ghost" style="justify-content:center;padding:10px;" onclick="exportBackup()">⬇️ Экспорт JSON</button>
+            <button type="button" class="btn-ghost" style="justify-content:center;padding:10px;" onclick="triggerImport()">⬆️ Импорт JSON</button>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 8. SCHEDULE & TIPS TAB
+    // =========================================================================
+    function renderTipsTab() {
+      const w1 = state.scheduleWeek === 1;
+      const days = w1
+        ? [
+            { d: 'Понедельник', c: 'А', act: true, sub: 'Full Body А + Кардио' },
+            { d: 'Вторник', c: '—', act: false, sub: 'Отдых / прогулка' },
+            { d: 'Среда', c: 'Б', act: true, sub: 'Full Body Б + Кардио' },
+            { d: 'Четверг', c: '—', act: false, sub: 'Отдых / восстановление' },
+            { d: 'Пятница', c: 'А', act: true, sub: 'Full Body А + Кардио' },
+            { d: 'Сб – Вс', c: '—', act: false, sub: 'Выходные, сон и питание' }
+          ]
+        : [
+            { d: 'Понедельник', c: 'Б', act: true, sub: 'Full Body Б + Кардио' },
+            { d: 'Вторник', c: '—', act: false, sub: 'Отдых / прогулка' },
+            { d: 'Среда', c: 'А', act: true, sub: 'Full Body А + Кардио' },
+            { d: 'Четверг', c: '—', act: false, sub: 'Отдых / восстановление' },
+            { d: 'Пятница', c: 'Б', act: true, sub: 'Full Body Б + Кардио' },
+            { d: 'Сб – Вс', c: '—', act: false, sub: 'Выходные, сон и питание' }
+          ];
+
+      return `
+        <section class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:15px;font-weight:800;">📅 График чередования</h2>
+              <p style="font-size:11.5px;color:var(--muted);">3 тренировки в неделю (А и Б)</p>
+            </div>
+            <div style="display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px;border:1px solid var(--border);">
+              <button type="button" class="seg-btn ${w1 ? 'active' : ''}" style="padding:5px 10px;" onclick="setWeek(1)">Нед. 1</button>
+              <button type="button" class="seg-btn ${!w1 ? 'active' : ''}" style="padding:5px 10px;" onclick="setWeek(2)">Нед. 2</button>
+            </div>
+          </div>
+          <div class="schedule-grid">
+            ${days.map(x => `
+              <div class="day-card ${x.act ? 'active' : ''}" style="${x.act ? '' : 'opacity:0.65'}">
+                <div>
+                  <div style="font-size:12.5px;font-weight:800;">${x.d}</div>
+                  <div style="font-size:11px;color:var(--muted);">${x.sub}</div>
+                </div>
+                <div class="day-badge" style="background:${x.c === 'А' ? 'var(--gold)' : x.c === 'Б' ? 'var(--red)' : 'var(--card)'};color:${x.c === 'А' ? '#000' : x.c === 'Б' ? '#fff' : 'var(--dim)'};">${x.c}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="card" style="border-color:var(--gold-border);">
+          <h3 style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:8px;">❤️ Кардио и заминка</h3>
+          <p style="font-size:12.5px;color:#d1d5db;margin-bottom:6px;"><strong style="color:#fff;">Я (18 лет, 25–30 мин):</strong> Быстрая ходьба на дорожке с наклоном 5–8% или эллипс. Темп — можешь говорить фразами без сильной одышки.</p>
+          <p style="font-size:12.5px;color:#d1d5db;"><strong style="color:var(--cyan);">Братик (12 лет, 10 мин):</strong> Спокойная ходьба или эллипс + легкая растяжка на синих матах.</p>
+        </section>
+
+        <section class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">📈 Как работает двойная прогрессия</h3>
+          <p style="font-size:12.5px;color:#d1d5db;">Сначала старайся дойти до верхней границы повторений (например, с 10 до 12 повторов с одним и тем же весом). Как только уверенно сделал 12 повторов во всех подходах — добавляй +2.5–5 кг и снова начинай с 10 повторений.</p>
+        </section>
+      `;
+    }
+
+    function renderApp() {
+      renderHeader();
+      const area = document.getElementById('content-area');
+      if (state.activeTab === 'progress') {
+        area.innerHTML = renderProgressTab();
+      } else if (state.activeTab === 'tips') {
+        area.innerHTML = renderTipsTab();
+      } else {
+        area.innerHTML = renderWorkoutTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE ACTIONS
+    // =========================================================================
+    window.toggleExercise = function(exId) {
+      state.completedExercises[exId] = !state.completedExercises[exId];
+      saveState();
+      renderApp();
+    };
+
+    window.toggleSet = function(prof, exId, idx) {
+      const k = `${prof}_${exId}_${idx}`;
+      const next = !state.completedSets[k];
+      state.completedSets[k] = next;
+
+      if (next) {
+        const ex = ALL_EXERCISES.find(e => e.id === exId);
+        const profs = state.profile === 'both' ? ['older', 'younger'] : [state.profile];
+        const allDone = profs.every(p => {
+          for (let i = 0; i < ex[p].sets; i++) {
+            if (!state.completedSets[`${p}_${exId}_${i}`]) return false;
+          }
+          return true;
+        });
+        if (allDone) state.completedExercises[exId] = true;
+
+        if (state.autoStartTimer) {
+          startTimer(prof === 'younger' ? 75 : 105);
+        }
+      }
+      saveState();
+      renderApp();
+    };
+
+    window.onInputChange = function(prof, exId, field, val) {
+      const k = `${prof}_${exId}`;
+      if (!state.currentInputs[k]) state.currentInputs[k] = {};
+      state.currentInputs[k][field] = val;
+      saveState();
+      const ex = ALL_EXERCISES.find(e => e.id === exId);
+      const cmpEl = document.getElementById(`cmp_${prof}_${exId}`);
+      if (cmpEl && ex) cmpEl.innerHTML = buildCompareHTML(prof, ex);
+    };
+
+    window.toggleTip = function(exId) {
+      state.openTips[exId] = !state.openTips[exId];
+      saveState();
+      renderApp();
+    };
+
+    window.saveWorkoutToHistory = function(tabKey) {
+      const list = WORKOUTS[tabKey];
+      const profs = state.profile === 'both' ? ['older', 'younger'] : [state.profile];
+      const today = getTodayStr();
+      let savedCount = 0;
+
+      profs.forEach(p => {
+        list.forEach(ex => {
+          const cur = state.currentInputs[`${p}_${ex.id}`] || {};
+          const last = getLastRecord(p, ex.id);
+          const w = cur.w !== undefined && cur.w !== '' ? parseFloat(cur.w) : (last ? last.w : NaN);
+          const r = cur.r !== undefined && cur.r !== '' ? parseFloat(cur.r) : (last ? last.r : NaN);
+
+          // Only save if user entered values or checked at least one set/exercise
+          let hasActivity = !!state.completedExercises[ex.id];
+          for (let i = 0; i < ex[p].sets; i++) {
+            if (state.completedSets[`${p}_${ex.id}_${i}`]) hasActivity = true;
+          }
+          if (cur.w !== undefined || cur.r !== undefined) hasActivity = true;
+
+          if (hasActivity && (!isNaN(w) || !isNaN(r))) {
+            const finalW = isNaN(w) ? 0 : w;
+            const finalR = isNaN(r) ? 0 : r;
+            if (!state.history[p][ex.id]) state.history[p][ex.id] = [];
+            const arr = state.history[p][ex.id];
+            const existingIdx = arr.findIndex(item => item.date === today);
+            const entry = { id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, date: today, w: finalW, r: finalR };
+            if (existingIdx >= 0) arr[existingIdx] = entry;
+            else arr.push(entry);
+            pruneOldHistory(p, ex.id);
+            savedCount++;
+          }
+        });
+      });
+
+      saveState();
+      if (savedCount === 0) {
+        showToast('Введите вес/повторы или отметьте подходы перед сохранением.');
+        return;
+      }
+      document.getElementById('modal-saved-desc').textContent = `Сохранено записей: ${savedCount} (дата: ${today.split('-').reverse().join('.')}). Очистить галочки подходов для следующего раза?`;
+      openModal('modal-saved');
+      renderApp();
+    };
+
+    window.setProgressProfile = function(p) {
+      state.progressProfile = p;
+      state.selectedPointIdx = null;
+      saveState();
+      renderApp();
+    };
+
+    window.setProgressEx = function(exId) {
+      state.progressExId = exId;
+      state.selectedPointIdx = null;
+      saveState();
+      renderApp();
+    };
+
+    window.setProgressMonths = function(m) {
+      state.progressMonths = m;
+      state.selectedPointIdx = null;
+      saveState();
+      renderApp();
+    };
+
+    window.selectChartPoint = function(idx) {
+      state.selectedPointIdx = idx;
+      renderApp();
+    };
+
+    window.openManualModal = function() {
+      const ex = ALL_EXERCISES.find(e => e.id === state.progressExId);
+      document.getElementById('manual-date').value = getTodayStr();
+      document.getElementById('manual-weight').value = '';
+      document.getElementById('manual-reps').value = '';
+      document.getElementById('manual-reps-label').textContent = ex && ex.isTime ? 'Сек' : 'Повторы';
+      openModal('modal-manual');
+    };
+
+    window.deleteHistoryItem = function(itemId) {
+      const arr = state.history[state.progressProfile][state.progressExId] || [];
+      state.history[state.progressProfile][state.progressExId] = arr.filter(x => x.id !== itemId);
+      state.selectedPointIdx = null;
+      saveState();
+      renderApp();
+      showToast('Запись удалена');
+    };
+
+    window.setWeek = function(w) {
+      state.scheduleWeek = w;
+      saveState();
+      renderApp();
+    };
+
+    window.exportBackup = function() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `fullbody_backup_${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Резервная копия JSON скачана!');
+      } catch (e) {
+        showToast('Не удалось скачать файл');
+      }
+    };
+
+    window.triggerImport = function() {
+      document.getElementById('import-file-input').click();
+    };
+
+    // =========================================================================
+    // 10. INITIALIZATION & LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.profile = btn.dataset.profile;
+          if (state.profile !== 'both') state.progressProfile = state.profile;
+          saveState();
+          if (!timerRunning) resetTimer(defaultRestSec());
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.activeTab = tab.dataset.tab;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Reset modal
+      document.getElementById('btn-reset-open').addEventListener('click', () => openModal('modal-reset'));
+      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+        state.completedExercises = {};
+        state.completedSets = {};
+        saveState();
+        closeModal('modal-reset');
+        renderApp();
+        showToast('Галочки сброшены. История сохранена!');
+      });
+
+      // After save modal clear button
+      document.getElementById('btn-saved-clear').addEventListener('click', () => {
+        state.completedExercises = {};
+        state.completedSets = {};
+        saveState();
+        closeModal('modal-saved');
+        renderApp();
+        showToast('Галочки очищены для следующей тренировки!');
+      });
+
+      // Manual entry save
+      document.getElementById('btn-manual-save').addEventListener('click', () => {
+        const dateVal = document.getElementById('manual-date').value || getTodayStr();
+        const w = parseFloat(document.getElementById('manual-weight').value) || 0;
+        const r = parseFloat(document.getElementById('manual-reps').value) || 0;
+        if (w === 0 && r === 0) {
+          showToast('Введите вес или количество повторов');
+          return;
+        }
+        const p = state.progressProfile;
+        const exId = state.progressExId;
+        if (!state.history[p][exId]) state.history[p][exId] = [];
+        state.history[p][exId].push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          date: dateVal,
+          w,
+          r
+        });
+        pruneOldHistory(p, exId);
+        state.selectedPointIdx = null;
+        saveState();
+        closeModal('modal-manual');
+        renderApp();
+        showToast('Запись добавлена на график!');
+      });
+
+      // Import JSON
+      document.getElementById('import-file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (!imported.history) throw new Error('Invalid');
+            state = { ...defaultState, ...imported };
+            saveState();
+            renderApp();
+            showToast('История успешно восстановлена!');
+          } catch (err) {
+            showToast('Ошибка: неверный формат файла JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Timer controls
+      document.getElementById('timer-start-btn').addEventListener('click', () => {
+        if (timerRunning) stopTimer();
+        else startTimer();
+      });
+      document.getElementById('timer-reset-btn').addEventListener('click', () => resetTimer(defaultRestSec()));
+
+      document.getElementById('timer-expand-btn').addEventListener('click', () => {
+        const exp = document.getElementById('timer-expanded');
+        const open = exp.classList.toggle('open');
+        document.getElementById('timer-arrow').textContent = open ? '▼' : '▲';
+      });
+
+      document.querySelectorAll('.preset-btn[data-sec]').forEach(btn => {
+        btn.addEventListener('click', () => startTimer(parseInt(btn.dataset.sec, 10)));
+      });
+      document.getElementById('timer-minus').addEventListener('click', () => {
+        timerRem = Math.max(5, timerRem - 15);
+        timerTotal = Math.max(timerTotal, timerRem);
+        updateTimerUI();
+      });
+      document.getElementById('timer-plus').addEventListener('click', () => {
+        timerRem += 15;
+        timerTotal = Math.max(timerTotal, timerRem);
+        updateTimerUI();
+      });
+
+      const chkAuto = document.getElementById('chk-autostart');
+      chkAuto.checked = state.autoStartTimer;
+      chkAuto.addEventListener('change', e => {
+        state.autoStartTimer = e.target.checked;
+        saveState();
+      });
+
+      const btnSound = document.getElementById('btn-sound');
+      const syncSound = () => { btnSound.textContent = state.soundEnabled ? '🔊 Звук: Вкл' : '🔇 Звук: Выкл'; };
+      syncSound();
+      btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        syncSound();
+      });
+
+      resetTimer(defaultRestSec());
+      renderApp();
+    });
+  </script>
+</body>
+</html>
